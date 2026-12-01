@@ -75,6 +75,25 @@ export const auth = betterAuth({
     },
   },
 
+  // Allow Google to auto-link when a user row already exists for the same
+  // email (common after local/prod retries). Without this, hosted OAuth
+  // redirects to /?error=account_not_linked.
+  account: {
+    accountLinking: {
+      enabled: true,
+      trustedProviders: ["google"],
+      // Google-only app; older Neon rows may have emailVerified=false from
+      // earlier failed attempts, which would still block linking.
+      requireLocalEmailVerified: false,
+    },
+  },
+
+  trustedOrigins: [
+    "http://localhost:3000",
+    "https://internly-rvu.vercel.app",
+    "https://internly-dun.vercel.app",
+  ],
+
   // nextCookies must be the LAST plugin — it forwards Set-Cookie headers
   // emitted during server actions / route handlers into the Next.js response.
   plugins: [nextCookies()],

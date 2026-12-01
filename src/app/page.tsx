@@ -19,6 +19,20 @@ function LoginCard() {
 
   useEffect(() => {
     setMounted(true);
+    const oauthError = searchParams.get("error");
+    if (oauthError) {
+      const messages: Record<string, string> = {
+        account_not_linked:
+          "Could not link your Google account to an existing profile. Please try again — if it keeps failing, contact your placement officer.",
+        unable_to_link_account:
+          "Could not link your Google account. Please try signing in again.",
+        access_denied: "Google sign-in was cancelled.",
+      };
+      setError(
+        messages[oauthError] ??
+          `Sign-in failed (${oauthError}). Please try again.`,
+      );
+    }
     if (!isPending && session) {
       const user = session.user as any;
       const isApproved = user?.isApproved as boolean | undefined;
@@ -32,7 +46,7 @@ function LoginCard() {
         redirectTo === "/student" && role === "PO" ? "/PO" : redirectTo;
       router.replace(destination);
     }
-  }, [isPending, session, redirectTo, router]);
+  }, [isPending, session, redirectTo, router, searchParams]);
 
   const handleGoogle = async () => {
     setSubmitting(true);
